@@ -1,0 +1,90 @@
+<style>
+    .navbar-custom {
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar-brand {
+        font-weight: 600;
+        font-size: 1.4rem;
+        color: #4b4b4b;
+    }
+
+    .nav-link {
+        color: #4b4b4b;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .nav-link:hover {
+        color: #5e60ce;
+    }
+
+    .nav-link.active {
+        color: #5e60ce !important;
+        border-bottom: 2px solid #5e60ce;
+    }
+
+    .nav-profile-links a {
+        font-weight: 500;
+        color: #4b4b4b;
+        transition: color 0.3s;
+    }
+
+    .nav-profile-links a:hover {
+        color: #ef476f;
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-light navbar-custom py-2 px-3">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">🚗 Vehicle Parking</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+            aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse d-lg-flex show" id="navbarContent">
+            <ul class="navbar-nav col-lg-6 justify-content-lg-center mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Home</a>
+                </li>
+
+                {% if session['role'] == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/users' %}active{% endif %}" href="/members">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/search' %}active{% endif %}" href="/search">Search</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/summary' %}active{% endif %}" href="/summary">Summary</a>
+                    </li>
+
+                {% elif session['role'] == 'user' %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/user/summary' %}active{% endif %}" href="/user/summary">Summary</a>
+                    </li>
+
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/login' %}active{% endif %}" href="{{ url_for('auth.login') }}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/register' %}active{% endif %}" href="{{ url_for('auth.register') }}">Register</a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            {% if session['email'] %}
+                <div class="d-flex ms-auto nav-profile-links gap-3">
+                    <a class="nav-link {% if request.path == '/profile' %}active{% endif %}" href="/profile">Edit Profile</a>
+                    <a class="nav-link {% if request.path == '/logout' %}active{% endif %}" href="{{ url_for('auth.logout') }}">Logout</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>

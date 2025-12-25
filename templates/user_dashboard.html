@@ -1,0 +1,126 @@
+<div class="container-fluid py-5 bg-white rounded shadow-sm mt-3">
+    <h2 class="text-center mb-4">Recent Parking Activity</h2>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="bg-primary text-white">
+                <tr>
+                    <th scope="col">Reservation ID</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Vehicle Number</th>
+                    <th scope="col">Timestamp</th>
+                    <th scope="col">Current Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if context.get('reservations') %}
+                    {% for reservation in context['reservations'] %}
+                    <tr>
+                        <td>{{ reservation.id }}</td>
+                        <td>{{ reservation.location_info() }}</td>
+                        <td>{{ reservation.vehicle_number }}</td>
+
+                        {% if reservation.status == 'Occupied' %}
+                            <td>{{ reservation.display_start_time() }}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#statusModal{{ reservation.id }}">
+                                    Occupied
+                                </button>
+                            </td>
+                        {% elif reservation.status == 'Booked' %}
+                            <td>{{ reservation.display_start_time() }}</td>
+                            <td>
+                                <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#statusModal{{ reservation.id }}">
+                                    Booked
+                                </button>
+                            </td>
+                        {% else %}
+                            <td>{{ reservation.display_end_time() }}</td>
+                            <td>
+                                <button class="btn btn-success btn-sm" disabled>Parked Out</button>
+                            </td>
+                        {% endif %}
+                    </tr>
+
+                    <!-- Status Modal -->
+                    <div class="modal fade" id="statusModal{{ reservation.id }}" tabindex="-1" aria-labelledby="statusLabel{{ reservation.id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <form method="POST" action="{{ url_for('main.modify_status', reservation_id=reservation.id) }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="statusLabel{{ reservation.id }}">Update Parking Spot Status</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Current Status</label>
+                                            <select name="status" class="form-select" required>
+                                                {% if reservation.spot_status() == 'B' %}
+                                                    <option value="B" selected>Booked</option>
+                                                    <option value="O">Occupied</option>
+                                                {% else %}
+                                                    <option value="O" selected>Occupied</option>
+                                                    <option value="A">Available</option>
+                                                {% endif %}
+                                            </select>
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Spot ID</label>
+                                                <input type="text" class="form-control" name="spot_id" value="{{ reservation.spot_id }}" readonly>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Vehicle Number</label>
+                                                <input type="text" class="form-control" name="vehicle_number" value="{{ reservation.vehicle_number }}" readonly>
+                                            </div>
+                                        </div>
+
+                                        <hr>
+
+                                        {% if reservation.spot_status() == 'B' %}
+                                            <div class="mb-3">
+                                                <label class="form-label">Parking Start</label>
+                                                <input type="text" class="form-control" name="parking_time" value="{{ context.dateTime }}" readonly>
+                                            </div>
+                                        {% else %}
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Parking Start</label>
+                                                    <input type="text" class="form-control" name="parking_time" value="{{ reservation.display_start_time() }}" readonly>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Release Time</label>
+                                                    <input type="text" class="form-control" name="release_time" value="{{ context.dateTime }}" readonly>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <label class="form-label">Total Charges</label>
+                                                <input type="text" class="form-control" name="total_cost" value="{{ reservation.calculate_total() }}" readonly>
+                                            </div>
+                                        {% endif %}
+
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        {% if reservation.spot_status() == 'O' %}
+                                            <button type="submit" class="btn btn-danger">Release Spot</button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-warning">Update Status</button>
+                                        {% endif %}
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">No parking activity recorded yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>

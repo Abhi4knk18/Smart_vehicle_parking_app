@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+
+    <!-- Page Title -->
+    <h1 class="text-center text-primary mb-5">User Summary</h1>
+
+    <!-- User Details -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-gradient text-white text-center rounded-top-4" style="background: linear-gradient(135deg, #007bff, #00c6ff);">
+                    <h4 class="mb-0">User Profile</h4>
+                </div>
+                <div class="card-body fs-5">
+                    <p><strong>Name:</strong> {{ context.user.name }}</p>
+                    <p><strong>Email:</strong> {{ context.user.email }}</p>
+                    <p><strong>Address:</strong> {{ context.user.address }}</p>
+                    <p><strong>Pincode:</strong> {{ context.user.pincode }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reservation History -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-10">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-gradient text-white text-center rounded-top-4" style="background: linear-gradient(135deg, #28a745, #85dcb0);">
+                    <h4 class="mb-0">Reservation History</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if context.reservations %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover text-center align-middle">
+                                <thead class="table-success">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Location</th>
+                                        <th>Vehicle No.</th>
+                                        <th>Booking Time</th>
+                                        <th>Release Time</th>
+                                        <th>Total Cost</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reservation in context.reservations %}
+                                    <tr>
+                                        <td>{{ reservation.id }}</td>
+                                        <td>{{ reservation.location() }}</td>
+                                        <td>{{ reservation.vehicle_number }}</td>
+                                        <td>{{ reservation.get_start_time() }}</td>
+                                        <td>{{ reservation.get_end_time() }}</td>
+                                        <td>{{ reservation.estimated_cost() }}</td>
+                                        <td>
+                                            {% if reservation.get_spot_status() == 'O' %}
+                                                <span class="badge bg-danger">Occupied</span>
+                                            {% elif reservation.get_spot_status() == 'B' %}
+                                                <span class="badge bg-warning text-dark">Booked</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Parked Out</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No reservations found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Histogram Section -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-gradient text-white text-center rounded-top-4" style="background: linear-gradient(135deg, #6f42c1, #b794f4);">
+                    <h4 class="mb-0">Reservation Histogram</h4>
+                </div>
+                <div class="card-body text-center">
+                    {% if context.histogram_image %}
+                        <img src="/{{ context.histogram_image }}" alt="Reservation Histogram" class="img-fluid rounded">
+                    {% else %}
+                        <p class="text-muted">No histogram available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock content %}

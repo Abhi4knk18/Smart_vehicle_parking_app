@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Parking Lots{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h1 class="text-center text-uppercase mb-5 fw-bold text-primary">Parking Lots Overview</h1>
+
+  <div class="row g-4">
+    {% for lot in context['lots'] %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card shadow-lg h-100">
+          <div class="card-header bg-primary text-white text-center">
+            <h5 class="mb-0">Lot {{ lot.id }}: {{ lot.name }}</h5>
+          </div>
+          <div class="card-body d-flex flex-column justify-content-between">
+            <p><strong>Address:</strong> {{ lot.address }} - {{ lot.pincode }}</p>
+            <p><strong>Rate:</strong> ₹{{ lot.rate_per_hour }} / hour</p>
+            <p><strong>Occupied:</strong> <mark>{{ lot.occupied_spots_count() }}/{{ lot.capacity}}</mark></p>
+
+            <div class="mb-3 text-center">
+              {% for spot in lot.spots %}
+                <button class="btn btn-sm rounded-circle 
+                  {% if spot.status == 'A' %}btn-outline-success
+                  {% elif spot.status == 'B' %}btn-outline-warning
+                  {% else %}btn-outline-danger{% endif %}
+                  m-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#ViewDeleteSpotModal{{ spot.id }}"
+                  title="Spot {{ spot.id }}">
+                  {{ spot.status }}
+                </button>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <button class="btn btn-outline-primary w-100 me-2" data-bs-toggle="modal" data-bs-target="#EditLotModal{{ lot.id }}">
+                Edit Lot
+              </button>
+              <form action="{{ url_for('main.delete_parking_lot', lot_id=lot.id) }}" method="POST" onsubmit="return confirm('Are you sure?')" class="w-100">
+                <button type="submit" class="btn btn-outline-danger w-100">Delete Lot</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Lot Modal -->
+      <div class="modal fade" id="EditLotModal{{ lot.id }}" tabindex="-1" aria-labelledby="EditLotModalLabel{{ lot.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <form method="POST" action="{{ url_for('main.update_parking_lot', lot_id=lot.id) }}">
+              <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Edit Parking Lot {{ lot.id }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label class="form-label">Lot Name</label>
+                  <input type="text" name="lotname" class="form-control" value="{{ lot.name }}" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Address</label>
+                  <textarea name="address" class="form-control" rows="2">{{ lot.address }}</textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Pincode</label>
+                  <input type="number" name="pincode" class="form-control" value="{{ lot.pincode }}" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Price/Hour</label>
+                  <input type="number" name="price" class="form-control" value="{{ lot.price_per_hour }}" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Total Spots</label>
+                  <input type="number" name="maxspots" class="form-control" value="{{ lot.max_spots }}" required>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success">Update</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spot Details Modals -->
+      {% for spot in lot.spots %}
+        <!-- View/Delete Spot Modal -->
+        <div class="modal fade" id="ViewDeleteSpotModal{{ spot.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">Spot {{ spot.id }} Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <p><strong>Status:</strong> {{ spot.status }}</p>
+                {% if spot.status == 'B' or spot.status == 'C' %}
+                  <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#ViewOccupiedSpotModal{{ spot.id }}">
+                    View Reservation
+                  </button>
+                {% endif %}
+              </div>
+              <div class="modal-footer">
+                <form action="#" method="POST" onsubmit="return confirm('Delete this spot?')">
+                  <button type="submit" class="btn btn-danger">Delete Spot</button>
+                </form>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Occupied Spot Modal -->
+        <div class="modal fade" id="ViewOccupiedSpotModal{{ spot.id }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header bg-warning">
+                <h5 class="modal-title">Reservation Info</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                {% if spot.reservation %}
+                  <p><strong>Spot ID:</strong> {{ spot.reservation.spot_id }}</p>
+                  <p><strong>User ID:</strong> {{ spot.reservation.user_id }}</p>
+                  <p><strong>Vehicle:</strong> {{ spot.reservation.vehicle_no }}</p>
+                  <p><strong>Start Time:</strong> {{ spot.reservation.start_time }}</p>
+                  <p><strong>End Time:</strong> {{ spot.reservation.end_time }}</p>
+                  <p><strong>Estimated Cost:</strong> ₹{{ spot.reservation.calculate_total() }}</p>
+                {% else %}
+                  <p>No reservation data available.</p>
+                {% endif %}
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

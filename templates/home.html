@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Welcome Card -->
+    <div class="card shadow-lg border-0 rounded-4 p-4 mx-auto" style="max-width: 800px; background-color: #ffffff;">
+        <div class="text-center">
+            <h2 class="fw-bold mb-3">
+                <i class="fas fa-parking me-2 text-success"></i>
+                Welcome, {% if context['name'] %}{{ context['name'] }}{% else %}Guest{% endif %}!
+            </h2>
+            <p class="text-muted">You're logged in as 
+                <span class="badge bg-secondary text-capitalize">
+                    {{ session['role'] if session['role'] else 'guest' }}
+                </span>
+            </p>
+        </div>
+
+        <!-- Dashboard Inclusion -->
+        <div class="mt-4">
+            {% if session['role'] == 'admin' %}
+                <div class="mb-3">
+                    {% include 'admin_dashboard.html' %}
+                </div>
+
+            {% elif session['role'] == 'user' %}
+                <div class="mb-3">
+                    {% include 'user_dashboard.html' %}
+                </div>
+                <div>
+                    {% include 'parkings.html' %}
+                </div>
+
+            {% else %}
+                <div class="alert alert-info text-center" role="alert">
+                    You are browsing as a guest. Sign up or log in to access more features.
+                </div>
+                {% include 'parkings.html' %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

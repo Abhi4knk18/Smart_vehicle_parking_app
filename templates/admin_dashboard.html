@@ -1,0 +1,63 @@
+{% include 'parking_lot.html' %}
+
+<!-- Add Lot Button -->
+<div class="text-center my-5">
+  <button type="button" class="btn btn-outline-success px-4 py-2 rounded-pill shadow" data-bs-toggle="modal" data-bs-target="#addLotModal">
+    <i class="bi bi-plus-circle"></i> Add New Parking Lot
+  </button>
+</div>
+
+<!-- Add Lot Modal -->
+<div class="modal fade" id="addLotModal" tabindex="-1" aria-labelledby="addLotModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <form method="POST" action="{{ url_for('main.add_parking_lot') }}">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="addLotModalLabel"><i class="bi bi-geo-alt-fill me-2"></i>Add New Parking Lot</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body px-4 py-3">
+          <div class="mb-3">
+            <label for="lotName" class="form-label">Prime Location Name</label>
+            <input type="text" class="form-control rounded-pill px-3" id="lotName" name="lotname" placeholder="e.g. City Center Plaza" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="location" class="form-label">Address</label>
+            <textarea class="form-control rounded px-3" id="location" name="address" rows="2" placeholder="Street, Area, City"></textarea>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="PinCode" class="form-label">Pin Code</label>
+              <input type="number" class="form-control rounded-pill px-3" id="PinCode" name="pincode" min="1" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="Price" class="form-label">Price (per hour)</label>
+              <input type="number" class="form-control rounded-pill px-3" id="Price" name="price" min="1" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="maxSpots" class="form-label">Total Parking Spots</label>
+            <input type="number" class="form-control rounded-pill px-3" id="maxSpots" name="maxspots" min="1" required>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success rounded-pill px-4">Add Lot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reservations Section -->
+{% if Reservations %}
+  <div class="container my-5">
+    {% include 'reservations.html' %}
+  </div>
+{% endif %}
